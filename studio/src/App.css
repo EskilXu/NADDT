@@ -343,6 +343,194 @@ button:disabled {
   color: var(--ink);
 }
 
+/* FLCA primer (collapsed by default in hero) */
+.flca-primer {
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  padding: 16px 20px;
+}
+
+.flca-primer summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  list-style: revert;
+}
+
+.flca-primer summary .hint {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.flca-primer .primer-lead {
+  margin: 16px 0 20px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.flca-primer .primer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.flca-primer .primer-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.flca-primer .primer-cell strong {
+  font-size: 14px;
+}
+
+.flca-primer .tagline {
+  color: var(--muted);
+}
+
+/* Dimension tag (D1/D2/D3/D4 pill) */
+.dim-tags {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  vertical-align: middle;
+}
+
+.dim-tag {
+  display: inline-block;
+  background: var(--ink);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  width: fit-content;
+}
+
+/* FLCA target card */
+.flca-target .hedging {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.flca-target .hedging-level {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 8px 14px;
+  border-radius: 8px;
+  line-height: 1;
+}
+
+.flca-target .rationale {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.flca-target .priority {
+  margin: 0;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.flca-target .muted {
+  color: var(--muted);
+}
+
+/* Module head with dim tags inline */
+.module-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.module-head h5 {
+  margin: 0;
+}
+
+/* Coverage matrix */
+.coverage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.coverage-cell {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  background: white;
+}
+
+.coverage-cell strong {
+  font-size: 14px;
+}
+
+.coverage-cell .count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.coverage-cell.priority {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.coverage-cell.gap {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.coverage-cell.gap .count {
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.coverage-verdict {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.coverage-verdict.ok {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.coverage-verdict.gap {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
 .footer {
   text-align: center;
   color: var(--muted);
@@ -357,11 +545,19 @@ button:disabled {
   .hero h1 {
     font-size: 28px;
   }
-  .grid {
+  .grid,
+  .flca-primer .primer-grid,
+  .coverage-grid {
     grid-template-columns: 1fr;
   }
   .form,
   .course {
     padding: 20px;
+  }
+  .flca-target .hedging {
+    flex-direction: column;
+  }
+  .module-head {
+    flex-direction: column;
   }
 }

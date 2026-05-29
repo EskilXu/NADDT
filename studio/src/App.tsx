@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import type { Course, StudioInput, Track, TechLevel } from "./types"
+import type { Course, StudioInput, Track, TechLevel, FlcaDimension } from "./types"
 import { generateCourse } from "./lib/anthropic"
 import { demoCourse } from "./lib/demo"
+import { ALL_DIMENSIONS, DIMENSION_META, computeCoverage } from "./lib/flca"
 import "./App.css"
 
 const API_KEY_STORAGE = "studio.anthropic_key"
@@ -62,9 +63,10 @@ function App() {
         <p className="kicker">AI Practitioner Studio</p>
         <h1>不教就业。教你在 human-AI loop 里站住位置。</h1>
         <p className="subhead">
-          输入你的领域和当前在解决的问题，我们生成一份基于三层螺旋结构的定制课程。
-          不是模板——所有模块都围绕你的领域判断力构建。
+          输入你的领域和当前在解决的问题，我们按「三层螺旋（教学）×
+          FLCA 四维（认知）」生成一份定制课程——不是模板，所有模块都围绕你的领域判断力构建，且每个模块都明确标出训练 FLCA 的哪个维度。
         </p>
+        <FlcaPrimer />
       </header>
 
       <form className="form" onSubmit={onGenerate}>
@@ -171,12 +173,24 @@ function App() {
         <p>
           AI Practitioner Studio · 由 Expound Labs 设计 · 不承诺就业，承诺位置感
         </p>
+        <p>
+          认知框架基于{" "}
+          <a
+            href="https://github.com/EskilXu/FLCA"
+            target="_blank"
+            rel="noreferrer"
+          >
+            FLCA · Four-Layer Cognitive Architecture
+          </a>
+        </p>
       </footer>
     </div>
   )
 }
 
 function CourseView({ course }: { course: Course }) {
+  const coverage = computeCoverage(course)
+
   return (
     <article className="course">
       <header>
@@ -192,6 +206,8 @@ function CourseView({ course }: { course: Course }) {
         <p>{course.positioning}</p>
       </section>
 
+      {course.flcaTarget && <FlcaTargetCard course={course} />}
+
       <section className="layers">
         <h3>课程结构</h3>
         {course.layers.map((layer) => (
@@ -204,7 +220,10 @@ function CourseView({ course }: { course: Course }) {
             <ul>
               {layer.modules.map((m, i) => (
                 <li key={i} className="module">
-                  <h5>{m.title}</h5>
+                  <div className="module-head">
+                    <h5>{m.title}</h5>
+                    <DimensionTags dimensions={m.dimensions || []} />
+                  </div>
                   <p>{m.description}</p>
                   <dl>
                     <dt>工具</dt>
@@ -225,6 +244,8 @@ function CourseView({ course }: { course: Course }) {
         ))}
       </section>
 
+      <CoverageMatrix course={course} coverage={coverage} />
+
       <section className="position-statement">
         <h3>结营 · 位置陈述</h3>
         <p className="template">{course.finalPositionStatement.template}</p>
@@ -240,6 +261,120 @@ function CourseView({ course }: { course: Course }) {
         </ul>
       </section>
     </article>
+  )
+}
+
+function FlcaPrimer() {
+  return (
+    <details className="flca-primer">
+      <summary>
+        什么是 FLCA · Four-Layer Cognitive Architecture
+        <span className="hint">（点开看四维结构）</span>
+      </summary>
+      <p className="primer-lead">
+        前提：<strong>幻觉在校准过的生成系统里结构性不可消除</strong>——它是数学后果，不是工程缺陷。问题不是消灭幻觉，而是按领域错误成本分级地处置后果。FLCA 用四个非冗余维度组织干预，缺一个就漏掉一类失败模式。
+      </p>
+      <div className="primer-grid">
+        {ALL_DIMENSIONS.map((d) => (
+          <div key={d} className="primer-cell">
+            <span
+              className="dim-tag"
+              style={{ background: DIMENSION_META[d].color }}
+            >
+              {d}
+            </span>
+            <strong>{DIMENSION_META[d].name}</strong>
+            <span className="tagline">{DIMENSION_META[d].tagline}</span>
+          </div>
+        ))}
+      </div>
+    </details>
+  )
+}
+
+function FlcaTargetCard({ course }: { course: Course }) {
+  const target = course.flcaTarget
+  return (
+    <section className="flca-target">
+      <h3>FLCA 目标定位</h3>
+      <div className="hedging">
+        <span className="hedging-level">{target.hedgingLevel}</span>
+        <div>
+          <p className="rationale">{target.rationale}</p>
+          <p className="priority">
+            <span className="muted">优先维度：</span>
+            <DimensionTags dimensions={target.priorityDimensions} />
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function DimensionTags({ dimensions }: { dimensions: FlcaDimension[] }) {
+  if (!dimensions.length) return null
+  return (
+    <span className="dim-tags">
+      {dimensions.map((d) => (
+        <span
+          key={d}
+          className="dim-tag"
+          style={{ background: DIMENSION_META[d].color }}
+          title={`${DIMENSION_META[d].name} · ${DIMENSION_META[d].tagline}`}
+        >
+          {d}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function CoverageMatrix({
+  course,
+  coverage,
+}: {
+  course: Course
+  coverage: ReturnType<typeof computeCoverage>
+}) {
+  return (
+    <section className="coverage">
+      <h3>FLCA 覆盖检查</h3>
+      <div className="coverage-grid">
+        {ALL_DIMENSIONS.map((d) => {
+          const count = coverage.counts[d]
+          const priority = course.flcaTarget?.priorityDimensions.includes(d)
+          return (
+            <div
+              key={d}
+              className={`coverage-cell ${count === 0 ? "gap" : ""} ${priority ? "priority" : ""}`}
+            >
+              <span
+                className="dim-tag"
+                style={{ background: DIMENSION_META[d].color }}
+              >
+                {d}
+              </span>
+              <strong>{DIMENSION_META[d].name}</strong>
+              <span className="count">
+                {count} 个模块{priority && " · 优先维度"}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+      {coverage.isComplete ? (
+        <p className="coverage-verdict ok">
+          ✓ 四个维度都有覆盖，课程结构完整。
+        </p>
+      ) : (
+        <p className="coverage-verdict gap">
+          ⚠ 缺少维度：{coverage.missing.join(" / ")}。这意味着对应类型的失败模式在本课程里没有被显式处理——
+          {course.flcaTarget?.hedgingLevel === "H4"
+            ? "在 H4 部署等级下这是硬伤。"
+            : "需要补一个模块或者降级 hedging target。"}
+        </p>
+      )}
+    </section>
   )
 }
 
